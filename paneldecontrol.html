@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - CloudShop</title>
+    <!-- Estilos -->
+    <link rel="stylesheet" href="assets/styles/pnldcontrol.css">
+    <link rel="stylesheet" href="assets/styles/pnldcontrolperfiles.css">
+    <link rel="stylesheet" href="assets/styles/modaladmin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+     <!-- Favicon -->
+    <link rel="icon" href="https://i.ibb.co/KpHpPfWF/cloudshop-pic.jpg" type="image/png">
+
+        <!-- autenticacion de usuario -->
+    <script type="module" src="assets/scripts/adminauthcheck.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- ========== HEADER SUPERIOR ========== -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo">
+                    <i class="fas fa-store-alt"></i>
+                    <span>CloudShop Admin</span>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="profile-dropdown">
+                    <div class="profile-trigger">
+                        <div class="avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <span id="userEmail">usuario</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="dropdown-content">
+                        <div class="profile-info">
+                            <div class="avatar large">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <h4 id="userEmailDropdown">usuario@ejemplo.com</h4>
+                        </div>
+                        <button id="logoutBtn" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Cerrar Sesión</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- ========== MENÚ LATERAL ========== -->
+        <aside class="sidebar">
+            <nav class="menu">
+                <ul>
+                    <li class="menu-item active" id="orders">
+                        <div class="menu-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <span class="menu-text">Órdenes de Compra</span>
+                        <div class="active-indicator"></div>
+                    </li>
+                    <li class="menu-item" id="products">
+                        <div class="menu-icon">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <span class="menu-text">Productos</span>
+                        <div class="active-indicator"></div>
+                    </li>
+                    <li class="menu-item" id="settings">
+                        <div class="menu-icon">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <span class="menu-text">Configuración</span>
+                        <div class="active-indicator"></div>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- ========== CONTENIDO PRINCIPAL ========== -->
+        <main class="main-content">
+            <!-- Banner de bienvenida -->
+            <div class="welcome-banner">
+                <h1 id="greeting">Buenos días, Admin</h1>
+                <p>Selecciona una opción del menú para comenzar</p>
+            </div>
+            
+            <!-- Contenedor dinámico para los contenidos -->
+            <div class="dynamic-content">
+                <!-- ========== SECCIÓN ÓRDENES DE COMPRA ========== -->
+                <div id="ordersContent" class="content-section">
+                    <div class="orders-actions">
+                        <h1><i class="fas fa-shopping-cart"></i> Gestión de Órdenes</h1>
+                        <div class="tabs">
+                            <button class="tab-button active" data-tab="pendingOrders">Órdenes Pendientes</button>
+                            <button class="tab-button" data-tab="activeOrders">Órdenes Activas</button>
+                            <button class="tab-button" data-tab="shippedOrders">Órdenes Enviadas</button>
+                            <button class="tab-button" data-tab="deliveredOrders">Órdenes Entregadas</button>
+                            <button class="tab-button" data-tab="cancelledOrders">Órdenes Canceladas</button>
+                        </div>
+                        <div class="filters">
+                            <div class="form-group">
+                                <label for="order-search"><i class="fas fa-search"></i> Buscar Orden</label>
+                                <input type="text" id="order-search" placeholder="ID de orden (ej: 000000001)">
+                            </div>
+                            <div class="form-group">
+                                <label for="status-filter"><i class="fas fa-filter"></i> Filtrar por Estado</label>
+                                <select id="status-filter">
+                                    <option value="">Todos</option>
+                                    <option value="pending">Pendiente</option>
+                                    <option value="confirmed">Confirmada</option>
+                                    <option value="shipped">Enviada</option>
+                                    <option value="delivered">Entregada</option>
+                                    <option value="cancelled">Cancelada</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor de pestañas -->
+                    <div class="tab-content-container">
+                        <!-- Pestaña: Órdenes Pendientes -->
+                        <div id="pendingOrders" class="tab-content active">
+                            <div class="orders-table-container">
+                                <table class="orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="fas fa-list-ol"></i></th>
+                                            <th><i class="fas fa-hashtag"></i> de Orden</th>
+                                            <th><i class="fas fa-box"></i> ProIDs</th>
+                                            <th><i class="fas fa-box-open"></i> Item Name</th>
+                                            <th><i class="fas fa-user-tie"></i> Vendedor</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Precio</th>
+                                            <th><i class="fas fa-percentage"></i> Comisión</th>
+                                            <th><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                                            <th><i class="fas fa-truck"></i> Entrega Inmediata</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Subtotal</th>
+                                            <th><i class="fas fa-money-bill"></i> Método</th>
+                                            <th><i class="fas fa-user"></i> Costumer Name</th>
+                                            <th><i class="fas fa-id-card"></i> DNI Cliente</th>
+                                            <th><i class="fas fa-phone"></i> Teléfono</th>
+                                            <th><i class="fas fa-envelope"></i> Correo</th>
+                                            <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
+                                            <th><i class="fas fa-info-circle"></i> Estatus</th>
+                                            <th><i class="fas fa-cog"></i> Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="empty-row">
+                                            <td colspan="18">No hay órdenes pendientes para mostrar</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="no-orders-message">Cargando órdenes...</p>
+                            </div>
+                        </div>
+
+                        <!-- Pestaña: Órdenes Activas -->
+                        <div id="activeOrders" class="tab-content hidden">
+                            <div class="orders-table-container">
+                                <table class="orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="fas fa-list-ol"></i></th>
+                                            <th><i class="fas fa-hashtag"></i> de Orden</th>
+                                            <th><i class="fas fa-box"></i> ProIDs</th>
+                                            <th><i class="fas fa-box-open"></i> Item Name</th>
+                                            <th><i class="fas fa-user-tie"></i> Vendedor</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Precio</th>
+                                            <th><i class="fas fa-percentage"></i> Comisión</th>
+                                            <th><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                                            <th><i class="fas fa-truck"></i> Entrega Inmediata</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Subtotal</th>
+                                            <th><i class="fas fa-money-bill"></i> Método</th>
+                                            <th><i class="fas fa-user"></i> Costumer Name</th>
+                                            <th><i class="fas fa-id-card"></i> DNI Cliente</th>
+                                            <th><i class="fas fa-phone"></i> Teléfono</th>
+                                            <th><i class="fas fa-envelope"></i> Correo</th>
+                                            <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
+                                            <th><i class="fas fa-info-circle"></i> Estatus</th>
+                                            <th><i class="fas fa-cog"></i> Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="empty-row">
+                                            <td colspan="18">No hay órdenes activas para mostrar</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="no-orders-message">Cargando órdenes...</p>
+                            </div>
+                        </div>
+
+                        <!-- Pestaña: Órdenes Enviadas -->
+                        <div id="shippedOrders" class="tab-content hidden">
+                            <div class="orders-table-container">
+                                <table class="orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="fas fa-list-ol"></i></th>
+                                            <th><i class="fas fa-hashtag"></i> de Orden</th>
+                                            <th><i class="fas fa-box"></i> ProIDs</th>
+                                            <th><i class="fas fa-box-open"></i> Item Name</th>
+                                            <th><i class="fas fa-user-tie"></i> Vendedor</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Precio</th>
+                                            <th><i class="fas fa-percentage"></i> Comisión</th>
+                                            <th><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                                            <th><i class="fas fa-truck"></i> Entrega Inmediata</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Subtotal</th>
+                                            <th><i class="fas fa-money-bill"></i> Método</th>
+                                            <th><i class="fas fa-user"></i> Costumer Name</th>
+                                            <th><i class="fas fa-id-card"></i> DNI Cliente</th>
+                                            <th><i class="fas fa-phone"></i> Teléfono</th>
+                                            <th><i class="fas fa-envelope"></i> Correo</th>
+                                            <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
+                                            <th><i class="fas fa-info-circle"></i> Estatus</th>
+                                            <th><i class="fas fa-cog"></i> Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="empty-row">
+                                            <td colspan="18">No hay órdenes enviadas para mostrar</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="no-orders-message">Cargando órdenes...</p>
+                            </div>
+                        </div>
+
+                        <!-- Pestaña: Órdenes Entregadas -->
+                        <div id="deliveredOrders" class="tab-content hidden">
+                            <div class="orders-table-container">
+                                <table class="orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="fas fa-list-ol"></i></th>
+                                            <th><i class="fas fa-hashtag"></i> de Orden</th>
+                                            <th><i class="fas fa-box"></i> ProIDs</th>
+                                            <th><i class="fas fa-box-open"></i> Item Name</th>
+                                            <th><i class="fas fa-user-tie"></i> Vendedor</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Precio</th>
+                                            <th><i class="fas fa-percentage"></i> Comisión</th>
+                                            <th><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                                            <th><i class="fas fa-truck"></i> Entrega Inmediata</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Subtotal</th>
+                                            <th><i class="fas fa-money-bill"></i> Método</th>
+                                            <th><i class="fas fa-user"></i> Costumer Name</th>
+                                            <th><i class="fas fa-id-card"></i> DNI Cliente</th>
+                                            <th><i class="fas fa-phone"></i> Teléfono</th>
+                                            <th><i class="fas fa-envelope"></i> Correo</th>
+                                            <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
+                                            <th><i class="fas fa-info-circle"></i> Estatus</th>
+                                            <th><i class="fas fa-file-alt"></i> Documento</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="empty-row">
+                                            <td colspan="18">No hay órdenes entregadas para mostrar</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="no-orders-message">Cargando órdenes...</p>
+                            </div>
+                        </div>
+
+                        <!-- Pestaña: Órdenes Canceladas -->
+                        <div id="cancelledOrders" class="tab-content hidden">
+                            <div class="orders-table-container">
+                                <table class="orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="fas fa-list-ol"></i></th>
+                                            <th><i class="fas fa-hashtag"></i> de Orden</th>
+                                            <th><i class="fas fa-box"></i> ProIDs</th>
+                                            <th><i class="fas fa-box-open"></i> Item Name</th>
+                                            <th><i class="fas fa-user-tie"></i> Vendedor</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Precio</th>
+                                            <th><i class="fas fa-percentage"></i> Comisión</th>
+                                            <th><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                                            <th><i class="fas fa-truck"></i> Entrega Inmediata</th>
+                                            <th><i class="fas fa-dollar-sign"></i> Subtotal</th>
+                                            <th><i class="fas fa-money-bill"></i> Método</th>
+                                            <th><i class="fas fa-user"></i> Costumer Name</th>
+                                            <th><i class="fas fa-id-card"></i> DNI Cliente</th>
+                                            <th><i class="fas fa-phone"></i> Teléfono</th>
+                                            <th><i class="fas fa-envelope"></i> Correo</th>
+                                            <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
+                                            <th><i class="fas fa-info-circle"></i> Estatus</th>
+                                            <th><i class="fas fa-cog"></i> Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="empty-row">
+                                            <td colspan="18">No hay órdenes canceladas para mostrar</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="no-orders-message">Cargando órdenes...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Modal para Actualizar Estado de Orden -->
+                    <div id="edit-order-modal" class="modal-edit-order">
+                        <div class="modal-content-edit">
+                            <div class="modal-header-edit">
+                                <h2>Actualizar Estado de Orden</h2>
+                                <button class="close-edit-modal"><i class="fas fa-times"></i></button>
+                            </div>
+                            <form id="edit-order-form" class="edit-order-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="edit-order-id"><i class="fas fa-id-badge"></i> ID de Orden</label>
+                                        <input type="text" id="edit-order-id" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="edit-order-status"><i class="fas fa-info-circle"></i> Estado</label>
+                                        <select id="edit-order-status" required>
+                                            <option value="pending">Pendiente</option>
+                                            <option value="confirmed">Confirmada</option>
+                                            <option value="shipped">Enviada</option>
+                                            <option value="delivered">Entregada</option>
+                                            <option value="cancelled">Cancelada</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn-cancel">Cancelar</button>
+                                    <button type="submit" class="btn-save"><i class="fas fa-save"></i> Guardar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== SECCIÓN PRODUCTOS (PLACEHOLDER) ========== -->
+                <div id="productsContent" class="content-section hidden">
+    <h1><i class="fas fa-box-open"></i> Gestión de Productos</h1>
+    
+    <!-- Contador de productos -->
+    <div class="product-counter-card">
+        <span class="product-counter-text">Total de productos: </span>
+        <span id="productsCount" class="product-counter-number">0</span>
+    </div>
+    
+    <!-- Filtros de búsqueda -->
+    <div class="product-filters-panel">
+        <div class="product-filter-row">
+            <div class="product-filter-group">
+                <label for="productSearchInput">Buscar por nombre o ProID:</label>
+                <div class="product-search-container">
+                    <input type="text" id="productSearchInput" placeholder="Ingrese nombre o ID del producto">
+                    <button class="product-search-button"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+            
+            <div class="product-filter-group">
+                <label for="productRubroFilter">Filtrar por rubro:</label>
+                <select id="productRubroFilter">
+                    <option value="">Todos los rubros</option>
+                    <option value="moda">Moda</option>
+                    <option value="ferreteria">Ferretería</option>
+                    <option value="tecnologia">Tecnología</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="product-filter-row">
+            <div class="product-filter-group">
+                <label for="productDepartamentoFilter">Filtrar por departamento:</label>
+                <select id="productDepartamentoFilter">
+                    <option value="">Todos los departamentos</option>
+                    <!-- Opciones se llenarán con JavaScript -->
+                </select>
+            </div>
+            
+            <div class="product-filter-group">
+                <label for="productCiudadFilter">Filtrar por ciudad:</label>
+                <select id="productCiudadFilter">
+                    <option value="">Todas las ciudades</option>
+                    <!-- Opciones se llenarán con JavaScript -->
+                </select>
+            </div>
+            
+            <div class="product-filter-group product-filter-actions">
+                <button id="productApplyFilters" class="product-filter-apply">Aplicar Filtros</button>
+                <button id="productClearFilters" class="product-filter-clear">Limpiar Filtros</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabla de productos -->
+    <div class="product-table-wrapper">
+        <table id="productsTable" class="product-data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>ProID</th>
+                    <th>Nombre</th>
+                    <th>Rubro</th>
+                    <th>Cantidad</th>
+                    <th>Vendedor</th>
+                    <th>Departamento</th>
+                    <th>Ciudad</th>
+                </tr>
+            </thead>
+            <tbody id="productsTableBody">
+                <tr>
+                    <td colspan="9" class="product-loading-msg">
+                        <i class="fas fa-spinner fa-spin"></i> Cargando productos...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+                <!-- ========== SECCIÓN CONFIGURACIÓN (PLACEHOLDER) ========== -->
+<div id="settingsContent" class="content-section hidden">
+    <h1><i class="fas fa-cog"></i> Configuración - Gestión de Vendedores</h1>
+    
+    <!-- Contador de vendedores -->
+    <div class="sellers-counter-card">
+        <span class="sellers-counter-text">Total de vendedores: </span>
+        <span id="sellersCount" class="sellers-counter-number">0</span>
+        <span class="sellers-counter-text"> | Productos totales: </span>
+        <span id="totalProductsCount" class="sellers-counter-number">0</span>
+    </div>
+    
+    <!-- Filtros de búsqueda -->
+    <div class="sellers-filters-panel">
+        <div class="sellers-filter-row">
+            <div class="sellers-filter-group">
+                <label for="sellerSearchInput">Buscar vendedor:</label>
+                <div class="sellers-search-container">
+                    <input type="text" id="sellerSearchInput" placeholder="Buscar por nombre o email">
+                    <button class="sellers-search-button"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sellers-filter-row">
+            <div class="sellers-filter-group">
+                <label for="sellerDepartamentoFilter">Filtrar por departamento:</label>
+                <select id="sellerDepartamentoFilter">
+                    <option value="">Todos los departamentos</option>
+                    <!-- Opciones se llenarán con JavaScript -->
+                </select>
+            </div>
+            
+            <div class="sellers-filter-group">
+                <label for="sellerCiudadFilter">Filtrar por ciudad:</label>
+                <select id="sellerCiudadFilter">
+                    <option value="">Todas las ciudades</option>
+                    <!-- Opciones se llenarán con JavaScript -->
+                </select>
+            </div>
+            
+            <div class="sellers-filter-group sellers-filter-actions">
+                <button id="sellerApplyFilters" class="sellers-filter-apply">Aplicar Filtros</button>
+                <button id="sellerClearFilters" class="sellers-filter-clear">Limpiar Filtros</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Grid de vendedores -->
+    <div class="sellers-grid" id="sellersGrid">
+        <div class="sellers-loading-msg">
+            <i class="fas fa-spinner fa-spin"></i> Cargando vendedores...
+        </div>
+    </div>
+</div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ========== SCRIPTS ========== -->
+    <!-- interaccion para cambiar entre las opciones del menu -->
+    <script type="module" src="assets/scripts/admininteraccionpanel.js"></script>
+    
+
+    <!-- scripts para la adminitracion-->
+    <script type="module" src="assets/scripts/scriptsforadmin/orders.js"></script>
+    <script type="module" src="assets/scripts/scriptsforadmin/productspanel.js"></script>
+    <script type="module" src="assets/scripts/scriptsforadmin/getsellers.js"></script> 
+</body>
+</html>
